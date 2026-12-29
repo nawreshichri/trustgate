@@ -1,0 +1,248 @@
+{
+  "__inputs": [],
+  "__requires": [
+    {"type": "grafana", "id": "grafana", "name": "Grafana", "version": "10.0.0"},
+    {"type": "datasource", "id": "prometheus", "name": "Prometheus", "version": "1.0.0"}
+  ],
+  "annotations": {"list": []},
+  "description": "eSIM Platform — Zero Trust Risk Engine + Security Intelligence",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0},
+      "id": 100,
+      "title": "🔴 Central Risk Engine",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {"steps": [
+            {"color": "green", "value": null},
+            {"color": "yellow", "value": 10},
+            {"color": "red", "value": 50}
+          ]}
+        }
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 1},
+      "id": 1,
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+      "title": "Requêtes /evaluate (5m)",
+      "type": "stat",
+      "targets": [{"expr": "round(increase(http_requests_total{job='risk-engine', handler=~'/v1/risk/evaluate'}[5m]))", "legendFormat": "Requêtes"}]
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {"steps": [
+            {"color": "green", "value": null},
+            {"color": "red", "value": 1}
+          ]},
+          "unit": "percentunit"
+        }
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 1},
+      "id": 2,
+      "title": "Taux d'erreurs 5xx",
+      "type": "stat",
+      "targets": [{"expr": "rate(http_requests_total{job='risk-engine', status=~'5..'}[5m]) / rate(http_requests_total{job='risk-engine'}[5m])", "legendFormat": "Erreurs"}]
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {"steps": [
+            {"color": "green", "value": null},
+            {"color": "yellow", "value": 0.2},
+            {"color": "red", "value": 0.5}
+          ]},
+          "unit": "s"
+        }
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 1},
+      "id": 3,
+      "title": "Latence P95",
+      "type": "stat",
+      "targets": [{"expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job='risk-engine'}[5m]))", "legendFormat": "P95"}]
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {"steps": [
+            {"color": "green", "value": 1},
+            {"color": "red", "value": 0}
+          ]}
+        }
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 12, "y": 1},
+      "id": 4,
+      "title": "Risk Engine UP",
+      "type": "stat",
+      "targets": [{"expr": "up{job='risk-engine'}", "legendFormat": "Status"}]
+    },
+    {
+      "datasource": "Prometheus",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 5},
+      "id": 5,
+      "title": "Requêtes Risk Engine / minute",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "rate(http_requests_total{job='risk-engine'}[1m]) * 60", "legendFormat": "{{handler}} {{status}}"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "reqpm"}}
+    },
+    {
+      "datasource": "Prometheus",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 5},
+      "id": 6,
+      "title": "Latence Risk Engine (P50/P95/P99)",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "histogram_quantile(0.50, rate(http_request_duration_seconds_bucket{job='risk-engine'}[5m]))", "legendFormat": "P50"},
+        {"expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job='risk-engine'}[5m]))", "legendFormat": "P95"},
+        {"expr": "histogram_quantile(0.99, rate(http_request_duration_seconds_bucket{job='risk-engine'}[5m]))", "legendFormat": "P99"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "s"}}
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 13},
+      "id": 200,
+      "title": "🔵 Security Intelligence",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {"steps": [
+            {"color": "green", "value": 1},
+            {"color": "red", "value": 0}
+          ]}
+        }
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 14},
+      "id": 201,
+      "title": "Security Intel UP",
+      "type": "stat",
+      "targets": [{"expr": "up{job='security-intelligence'}", "legendFormat": "Status"}]
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {"steps": [
+            {"color": "green", "value": null},
+            {"color": "yellow", "value": 10},
+            {"color": "red", "value": 50}
+          ]}
+        }
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 14},
+      "id": 202,
+      "title": "Enrichissements (5m)",
+      "type": "stat",
+      "targets": [{"expr": "round(increase(http_requests_total{job='security-intelligence', handler=~'/v1/intel/enrich'}[5m]))", "legendFormat": "Enrichissements"}]
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {"steps": [
+            {"color": "green", "value": null},
+            {"color": "yellow", "value": 0.3},
+            {"color": "red", "value": 0.5}
+          ]},
+          "unit": "s"
+        }
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 14},
+      "id": 203,
+      "title": "Latence Intel P95",
+      "type": "stat",
+      "targets": [{"expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job='security-intelligence'}[5m]))", "legendFormat": "P95"}]
+    },
+    {
+      "datasource": "Prometheus",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 18},
+      "id": 204,
+      "title": "Requêtes Security Intel / minute",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "rate(http_requests_total{job='security-intelligence'}[1m]) * 60", "legendFormat": "{{handler}} {{status}}"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "reqpm"}}
+    },
+    {
+      "datasource": "Prometheus",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 18},
+      "id": 205,
+      "title": "Latence Security Intel (P50/P95/P99)",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "histogram_quantile(0.50, rate(http_request_duration_seconds_bucket{job='security-intelligence'}[5m]))", "legendFormat": "P50"},
+        {"expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job='security-intelligence'}[5m]))", "legendFormat": "P95"},
+        {"expr": "histogram_quantile(0.99, rate(http_request_duration_seconds_bucket{job='security-intelligence'}[5m]))", "legendFormat": "P99"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "s"}}
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 26},
+      "id": 300,
+      "title": "🟡 Infrastructure",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {"steps": [
+            {"color": "green", "value": 1},
+            {"color": "red", "value": 0}
+          ]}
+        }
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 27},
+      "id": 301,
+      "title": "Keycloak UP",
+      "type": "stat",
+      "targets": [{"expr": "up{job='keycloak'}", "legendFormat": "Keycloak"}]
+    },
+    {
+      "datasource": "Prometheus",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 31},
+      "id": 302,
+      "title": "Statut de tous les services",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "up{job=~'risk-engine|security-intelligence|keycloak'}", "legendFormat": "{{job}}"}
+      ],
+      "fieldConfig": {"defaults": {"min": 0, "max": 1}}
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 38,
+  "tags": ["esim", "zero-trust", "security"],
+  "time": {"from": "now-1h", "to": "now"},
+  "timepicker": {},
+  "title": "eSIM Platform — Zero Trust Dashboard",
+  "uid": "esim-platform-v1",
+  "version": 1
+}

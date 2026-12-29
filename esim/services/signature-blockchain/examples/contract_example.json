@@ -1,0 +1,16 @@
+{
+  "user_id": "USR123",
+  "contract_id": "CTR456",
+  "isim_id": "ISIM999",
+  "cin": "12345678",
+  "nom": "Hichri",
+  "prenom": "Nawres",
+  "date_naissance": "1999-01-08",
+  "telephone": "22123456",
+  "email": "nawres@email.com",
+  "type_contrat": "telecom",
+  "type_offre": "4G",
+  "type_paiement": "monthly",
+  "date_contrat": "2026-03-05",
+  "date_activation_isim": "2026-03-06"
+}

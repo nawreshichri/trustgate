@@ -1,0 +1,73 @@
+groups:
+
+  - name: risk_engine_alerts
+    rules:
+      - alert: RiskEngineDown
+        expr: up{job="risk-engine"} == 0
+        for: 30s
+        labels: {severity: critical, service: risk-engine}
+        annotations:
+          summary: "🔴 Central Risk Engine indisponible"
+          description: "Risk Engine hors ligne — Zero Trust désactivé."
+
+      - alert: HighBlockedDecisionsRate
+        expr: rate(http_requests_total{job="risk-engine",handler=~"/v1/risk/evaluate"}[5m]) > 10
+        for: 2m
+        labels: {severity: critical, service: risk-engine}
+        annotations:
+          summary: "🔴 Pic de décisions BLOCKED — attaque potentielle"
+          description: "Plus de 10 req/s sur /evaluate depuis 2 min."
+
+      - alert: RiskEngineHighErrorRate
+        expr: rate(http_requests_total{job="risk-engine",status=~"5.."}[5m]) > 1
+        for: 1m
+        labels: {severity: warning, service: risk-engine}
+        annotations:
+          summary: "🟡 Taux d'erreurs 5xx — Risk Engine"
+
+      - alert: RiskEngineHighLatency
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="risk-engine"}[5m])) > 0.5
+        for: 2m
+        labels: {severity: warning, service: risk-engine}
+        annotations:
+          summary: "🟡 Latence P95 > 500ms — Risk Engine"
+
+  - name: security_intel_alerts
+    rules:
+      - alert: SecurityIntelDown
+        expr: up{job="security-intelligence"} == 0
+        for: 30s
+        labels: {severity: critical, service: security-intel}
+        annotations:
+          summary: "🔴 Security Intelligence indisponible"
+          description: "Threat Intel / DID / ZKP hors ligne."
+
+      - alert: SecurityIntelHighErrorRate
+        expr: rate(http_requests_total{job="security-intelligence",status=~"5.."}[5m]) > 1
+        for: 1m
+        labels: {severity: warning, service: security-intel}
+        annotations:
+          summary: "🟡 Taux d'erreurs 5xx — Security Intelligence"
+
+      - alert: SecurityIntelHighLatency
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="security-intelligence"}[5m])) > 0.8
+        for: 2m
+        labels: {severity: warning, service: security-intel}
+        annotations:
+          summary: "🟡 Latence P95 > 800ms — Security Intelligence"
+
+  - name: infrastructure_alerts
+    rules:
+      - alert: RedisDown
+        expr: up{job="redis"} == 0
+        for: 30s
+        labels: {severity: critical, service: redis}
+        annotations:
+          summary: "🔴 Redis indisponible — blacklist JWT désactivée"
+
+      - alert: KeycloakDown
+        expr: up{job="keycloak"} == 0
+        for: 30s
+        labels: {severity: critical, service: keycloak}
+        annotations:
+          summary: "🔴 Keycloak indisponible — auth RBAC/ABAC hors ligne"

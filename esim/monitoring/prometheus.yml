@@ -1,0 +1,52 @@
+global:
+  scrape_interval:     15s
+  evaluation_interval: 15s
+  external_labels:
+    platform: esim-zero-trust
+
+# ── Règles d'alerte ──────────────────────────────────────────────────────────
+rule_files:
+  - "alert_rules.yml"
+
+# ── Alertmanager ─────────────────────────────────────────────────────────────
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []   # Ajouter alertmanager:9093 si activé
+
+# ── Scrape configs ───────────────────────────────────────────────────────────
+scrape_configs:
+
+  # ── Central Risk Engine ─────────────────────────────────────────────────
+  - job_name: "risk-engine"
+    static_configs:
+      - targets: ["risk-engine:8000"]
+        labels:
+          service: "risk-engine"
+          team: "zero-trust"
+    metrics_path: "/metrics"
+    scrape_interval: 10s
+
+  # ── Security Intelligence ───────────────────────────────────────────────
+  - job_name: "security-intelligence"
+    static_configs:
+      - targets: ["security-intelligence:8001"]
+        labels:
+          service: "security-intel"
+          team: "zero-trust"
+    metrics_path: "/metrics"
+    scrape_interval: 10s
+
+  # ── Keycloak ────────────────────────────────────────────────────────────
+  - job_name: "keycloak"
+    static_configs:
+      - targets: ["keycloak:8080"]
+        labels:
+          service: "keycloak"
+    metrics_path: "/metrics"
+    scrape_interval: 30s
+
+  # ── Prometheus lui-même ─────────────────────────────────────────────────
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]

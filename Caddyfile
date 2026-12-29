@@ -1,0 +1,26 @@
+{
+	auto_https off
+}
+:80 {
+	route {
+		handle /acces/{$ACCESS_KEY} {
+			header Set-Cookie "acces={$ACCESS_KEY}; Path=/; HttpOnly; Secure; SameSite=Lax"
+			redir * /
+		}
+		@refuse not header Cookie *acces={$ACCESS_KEY}*
+		respond @refuse "Acces refuse" 403
+		request_body {
+			max_size 10MB
+		}
+		handle /v1/* {
+			reverse_proxy nginx:80
+		}
+		handle / {
+			header Content-Type "text/html; charset=utf-8"
+			respond `<h1>Mes projets</h1><p><a href="/liveness-ui">Reconnaissance faciale</a></p><p><a href="/docs">API faciale</a></p><p><a href="/v1/risk/health">Plateforme eSIM (etat)</a></p>`
+		}
+		handle {
+			reverse_proxy face:8001
+		}
+	}
+}

@@ -1,0 +1,58 @@
+{
+  "realm": "esim",
+  "enabled": true,
+  "displayName": "eSIM Zero Trust",
+  "roles": {
+    "realm": [
+      {
+        "name": "user",
+        "description": "Utilisateur standard"
+      },
+      {
+        "name": "operator",
+        "description": "Opérateur télécom"
+      },
+      {
+        "name": "admin",
+        "description": "Administrateur"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "security-intel",
+      "enabled": true,
+      "secret": "__KC_CLIENT__",
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true
+    }
+  ],
+  "users": [
+    {
+      "username": "testuser",
+      "enabled": true,
+      "email": "test@esim.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "__KC_USER__",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "user"
+      ],
+      "attributes": {
+        "kyc_level": [
+          "2"
+        ],
+        "risk_tier": [
+          "standard"
+        ],
+        "country": [
+          "TN"
+        ]
+      }
+    }
+  ]
+}
